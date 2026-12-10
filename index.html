@@ -127,7 +127,7 @@ table.hist th{color:var(--mut);font-weight:500}
   <label>Volumen <input id="vol" type="range" min="0" max="100" value="80"></label>
   <label title="Reverberación: apagada por defecto">Reverb <input id="rev" type="range" min="0" max="100" value="0"></label>
   <label>Teclado
-    <select id="zoom"><option value="1">88 teclas completas</option><option value="v61">61 teclas (Do2–Do7)</option><option value="1.5">Ampliado ×1,5</option><option value="2">Ampliado ×2</option><option value="3">Ampliado ×3</option></select>
+    <select id="zoom"><option value="1">88 teclas completas</option><option value="v61">61 teclas (Do2–Do7)</option><option value="v49">49 teclas (Do2–Do6)</option><option value="1.5">Ampliado ×1,5</option><option value="2">Ampliado ×2</option><option value="3">Ampliado ×3</option></select>
   </label>
   </span>
 </div>
@@ -1235,12 +1235,12 @@ const pd=$('pedal');
 pd.addEventListener('pointerdown',e=>{e.preventDefault();setPedal(true)});
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>pd.addEventListener(ev,()=>setPedal(false)));
 /* Vista de teclado: 88 completas, 61 (Do2–Do7: 36 blancas de 52) o ampliada con desplazamiento */
-const VIEW61={lo:36,hi:96,white:36};
+const VIEWS={v61:{lo:36,white:36},v49:{lo:36,white:29}};
 function applyZoom(){
-  const v=$('zoom').value, is61=v==='v61', z=is61?52/VIEW61.white:+v;
+  const v=$('zoom').value, VW=VIEWS[v], z=VW?52/VW.white:+v;
   $('stage').style.setProperty('--zoom',z);
   requestAnimationFrame(()=>requestAnimationFrame(()=>{const w=$('wrap');
-    w.scrollLeft=is61?Math.max(0,kx[VIEW61.lo]-1):(z===1?0:Math.max(0,kx[60]+kw[60]/2-w.clientWidth/2)); kick()}));
+    w.scrollLeft=VW?Math.max(0,kx[VW.lo]-1):(z===1?0:Math.max(0,kx[60]+kw[60]/2-w.clientWidth/2)); kick()}));
 }
 $('zoom').onchange=()=>{applyZoom();prefsSave()};
 $('spd').oninput=e=>{S.speed=e.target.value/100;$('spdv').textContent=e.target.value+'%'};
