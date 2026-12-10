@@ -127,7 +127,7 @@ table.hist th{color:var(--mut);font-weight:500}
   <label>Volumen <input id="vol" type="range" min="0" max="100" value="80"></label>
   <label title="Reverberación: apagada por defecto">Reverb <input id="rev" type="range" min="0" max="100" value="0"></label>
   <label>Teclado
-    <select id="zoom"><option value="1">88 teclas completas</option><option value="1.5">Ampliado ×1,5</option><option value="2">Ampliado ×2</option><option value="3">Ampliado ×3</option></select>
+    <select id="zoom"><option value="1">88 teclas completas</option><option value="v66">66 teclas (Do2–Fa7)</option><option value="1.5">Ampliado ×1,5</option><option value="2">Ampliado ×2</option><option value="3">Ampliado ×3</option></select>
   </label>
   </span>
 </div>
@@ -1234,10 +1234,15 @@ $('rev').oninput=e=>{if(AUD.wet)AUD.wet.gain.value=e.target.value/100*0.7};
 const pd=$('pedal');
 pd.addEventListener('pointerdown',e=>{e.preventDefault();setPedal(true)});
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>pd.addEventListener(ev,()=>setPedal(false)));
-$('zoom').onchange=e=>{
-  const z=+e.target.value; $('stage').style.setProperty('--zoom',z);
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{const w=$('wrap');w.scrollLeft=Math.max(0,kx[60]+kw[60]/2-w.clientWidth/2)}));
-};
+/* Vista de teclado: 88 completas, 66 (Do2–Fa7: 39 blancas de 52) o ampliada con desplazamiento */
+const VIEW66={lo:36,hi:101,white:39};
+function applyZoom(){
+  const v=$('zoom').value, is66=v==='v66', z=is66?52/VIEW66.white:+v;
+  $('stage').style.setProperty('--zoom',z);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{const w=$('wrap');
+    w.scrollLeft=is66?Math.max(0,kx[VIEW66.lo]-1):(z===1?0:Math.max(0,kx[60]+kw[60]/2-w.clientWidth/2)); kick()}));
+}
+$('zoom').onchange=()=>{applyZoom();prefsSave()};
 $('spd').oninput=e=>{S.speed=e.target.value/100;$('spdv').textContent=e.target.value+'%'};
 $('cmode').onchange=e=>{S.colorMode=e.target.value;renderLegend()};
 $('lbl').onchange=()=>updateNow();
@@ -1437,11 +1442,11 @@ $('loopClr').onclick=()=>{S.loop={on:false,ia:null,ib:null,a:null,b:null,laps:0}
 /* --- Preferencias de estudio --- */
 function moreSet(open){ $('moreCtl').hidden=!open; $('moreBtn').setAttribute('aria-expanded',open); kick(); scPlace() }
 $('moreBtn').onclick=()=>{moreSet($('moreCtl').hidden); prefsSave()};
-function prefsSave(){try{localStorage.setItem('pc-prefs',JSON.stringify({lat:S.lat,metro:$('metro').value,autoSpd:$('autoSpd').checked,more:!$('moreCtl').hidden}))}catch(e){}}
+function prefsSave(){try{localStorage.setItem('pc-prefs',JSON.stringify({lat:S.lat,metro:$('metro').value,autoSpd:$('autoSpd').checked,more:!$('moreCtl').hidden,zoom:$('zoom').value}))}catch(e){}}
 function prefsLoad(){
   let more=innerHeight>=900;
-  try{const o=JSON.parse(localStorage.getItem('pc-prefs')||'null'); if(o){ if(o.lat!=null)$('lat').value=o.lat; if(o.metro)$('metro').value=o.metro; $('autoSpd').checked=!!o.autoSpd; if(o.more!=null)more=!!o.more }}catch(e){}
-  S.lat=+$('lat').value; $('latv').textContent=S.lat+' ms'; moreSet(more);
+  try{const o=JSON.parse(localStorage.getItem('pc-prefs')||'null'); if(o){ if(o.lat!=null)$('lat').value=o.lat; if(o.metro)$('metro').value=o.metro; $('autoSpd').checked=!!o.autoSpd; if(o.more!=null)more=!!o.more; if(o.zoom&&[...$('zoom').options].some(x=>x.value===o.zoom)){$('zoom').value=o.zoom} }}catch(e){}
+  S.lat=+$('lat').value; $('latv').textContent=S.lat+' ms'; moreSet(more); if($('zoom').value!=='1') applyZoom();
 }
 $('lat').oninput=e=>{S.lat=+e.target.value;$('latv').textContent=S.lat+' ms';prefsSave()};
 $('metro').onchange=prefsSave; $('autoSpd').onchange=prefsSave;
