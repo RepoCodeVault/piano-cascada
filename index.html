@@ -21,7 +21,7 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
-body{background:var(--bg);color:var(--txt);font:14px/1.45 var(--sans);display:flex;flex-direction:column;height:100vh}
+body{background:var(--bg);color:var(--txt);font:14px/1.45 var(--sans);display:flex;flex-direction:column;height:100vh;height:100dvh}
 button,select,input{font:inherit;color:inherit}
 header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
 h1{font-size:17px;margin:0;font-weight:650;letter-spacing:.2px}
@@ -89,7 +89,7 @@ table.hist th{color:var(--mut);font-weight:500}
 </head>
 <body>
 <header>
-  <h1>Piano Cascada <small>88 teclas · notas que caen</small></h1>
+  <h1>Piano Cascada <small>notas que caen</small></h1>
   <div class="seg" role="group" aria-label="Modo">
     <button id="m1" aria-pressed="true" title="Las notas caen solas y suenan">Versión 1 · Reproducir</button>
     <button id="m2" aria-pressed="false" title="El juego espera a que toques la nota correcta">Versión 2 · Practicar</button>
@@ -113,7 +113,10 @@ table.hist th{color:var(--mut);font-weight:500}
   <button class="btn" id="scToggle" aria-pressed="true" title="Mostrar u ocultar la ventana flotante de partitura">♪ Partitura</button>
   <label><input id="snd" type="checkbox" checked> Sonido</label>
   <button class="btn" id="pedal" aria-pressed="false" title="Mantén pulsado (o la tecla Mayús, o el pedal MIDI) para sostener las notas">Pedal</button>
-  <button class="btn" id="moreBtn" aria-expanded="false" aria-controls="moreCtl" title="Colores, nombres, instrumento, volumen, reverb y zoom del teclado">⚙ Ajustes</button>
+  <label>Teclado
+    <select id="zoom"><option value="1">88 teclas completas</option><option value="v61">61 teclas (Do2–Do7)</option><option value="v49">49 teclas (Do2–Do6)</option><option value="1.5">Ampliado ×1,5</option><option value="2">Ampliado ×2</option><option value="3">Ampliado ×3</option></select>
+  </label>
+  <button class="btn" id="moreBtn" aria-expanded="false" aria-controls="moreCtl" title="Colores, nombres, instrumento, volumen y reverb">⚙ Ajustes</button>
   <span id="moreCtl" hidden>
   <label>Colores
     <select id="cmode"><option value="pista">Por mano / pista</option><option value="nota">Por nota</option></select>
@@ -126,9 +129,6 @@ table.hist th{color:var(--mut);font-weight:500}
   </label>
   <label>Volumen <input id="vol" type="range" min="0" max="100" value="80"></label>
   <label title="Reverberación: apagada por defecto">Reverb <input id="rev" type="range" min="0" max="100" value="0"></label>
-  <label>Teclado
-    <select id="zoom"><option value="1">88 teclas completas</option><option value="v61">61 teclas (Do2–Do7)</option><option value="v49">49 teclas (Do2–Do6)</option><option value="1.5">Ampliado ×1,5</option><option value="2">Ampliado ×2</option><option value="3">Ampliado ×3</option></select>
-  </label>
   </span>
 </div>
 
@@ -530,26 +530,44 @@ function chromSeq(base,N,flats){
   return out;
 }
 const DUR_NAMES={'1':'negras','0.5':'corcheas','0.25':'semicorcheas'};
-function buildExercise(cfg){
+function buildExercise(cfg,rng){
   const t=TONICS[cfg.tonic]; if(!t) throw new Error('Tonalidad no válida');
-  const tl=t[1], ta=t[2], N=Math.max(1,Math.min(4,cfg.oct|0||1)), dur=cfg.dur||0.5;
+  const tl=t[1], ta=t[2], dur=cfg.dur||0.5;
+  const N0=Math.max(1,Math.min(4,cfg.oct|0||1));
   const isScale=cfg.kind==='scale', def=isScale?SCALES[cfg.type]:ARPS[cfg.type];
   if(!def) throw new Error('Ejercicio no válido');
-  let base=60+((((NATPC[tl]+ta)%12)+12)%12);
-  while(base+12*N>108) base-=12;
-  const build=(b)=>{
+  const pc=(((NATPC[tl]+ta)%12)+12)%12;
+  const path=(b,N)=>{
     let up,down;
     if(def.chrom){up=chromSeq(b,N,false);down=chromSeq(b,N,true).slice(0,-1).reverse()}
     else{up=seqDefs(def.d,tl,b,N,true);down=seqDefs(def.desc||def.d,tl,b,N,false).reverse()}
-    const path=cfg.dir==='up'?up:up.concat(down);
-    return path.map((x,i)=>x.name+':'+(i===path.length-1?Math.max(dur,2):dur)).join(' ');
+    return cfg.dir==='up'?up:up.concat(down);
   };
+  const line=(b,N)=>path(b,N).map((x,i,a)=>x.name+':'+(i===a.length-1?Math.max(dur,2):dur)).join(' ');
+  const useR=cfg.hands==='R'||cfg.hands==='both', useL=cfg.hands==='L'||cfg.hands==='both';
+  const ext=(b,N)=>{let lo=999,hi=0; if(useR){for(const x of path(b,N)){lo=Math.min(lo,x.m);hi=Math.max(hi,x.m)}} if(useL){for(const x of path(b-24,N)){lo=Math.min(lo,x.m);hi=Math.max(hi,x.m)}} return [lo,hi]};
+  let N=N0, base=60+pc, fit=true;
+  while(base+12*N>108) base-=12;
+  if(rng){
+    // Con un rango de teclado limitado: busca la tónica y el número de octavas que caben,
+    // lo más cerca posible de la posición habitual, reduciendo octavas si hace falta.
+    fit=false;
+    for(let n=N0;n>=1&&!fit;n--){
+      let bestB=null;
+      for(let b=24+pc;b+12*n<=108;b+=12){
+        const [lo,hi]=ext(b,n);
+        if(lo>=rng[0]&&hi<=rng[1]&&(bestB==null||Math.abs(b-(60+pc))<Math.abs(bestB-(60+pc)))) bestB=b;
+      }
+      if(bestB!=null){N=n;base=bestB;fit=true}
+    }
+    if(!fit){ N=1; base=60+pc; while(base+12>108) base-=12 }
+  }
   const lines=[];
-  if(cfg.hands==='R'||cfg.hands==='both') lines.push('MD: '+build(base));
-  if(cfg.hands==='L'||cfg.hands==='both') lines.push('MI: '+build(base-24));
+  if(useR) lines.push('MD: '+line(base,N));
+  if(useL) lines.push('MI: '+line(base-24,N));
   const hn={R:'mano derecha',L:'mano izquierda',both:'ambas manos'}[cfg.hands]||'ambas manos';
-  const name=(isScale?'Escala ':'Arpegio ')+(isScale?'':'')+(t[0])+' '+def.n+' · '+N+(N>1?' octavas':' octava')+' · '+hn;
-  return {name,text:lines.join('\n'),bpm:cfg.bpm||80};
+  const name=(isScale?'Escala ':'Arpegio ')+(t[0])+' '+def.n+' · '+N+(N>1?' octavas':' octava')+' · '+hn;
+  return {name,text:lines.join('\n'),bpm:cfg.bpm||80,fit,octaves:N,reduced:N<N0};
 }
 /* Detector de tono YIN (monofónico) */
 function yin(buf,sr){
@@ -883,17 +901,25 @@ function keyAt(x,y){
 }
 const ptrs=new Map();
 function ptrKey(e){const r=cv.getBoundingClientRect();const y=e.clientY-r.top;return y<hitY?null:keyAt(e.clientX-r.left,y)}
+const pan=new Map();
 cv.addEventListener('pointerdown',e=>{
-  const m=ptrKey(e); if(m==null) return;
+  const m=ptrKey(e);
+  if(m==null){
+    const w=$('wrap');
+    if(w.scrollWidth>w.clientWidth+1){ try{cv.setPointerCapture(e.pointerId)}catch(_){} pan.set(e.pointerId,{x:e.clientX,s:w.scrollLeft}); }
+    return;
+  }
   ensureAudio(); try{cv.setPointerCapture(e.pointerId)}catch(_){}
   ptrs.set(e.pointerId,m); press(m,'pointer');
 });
 cv.addEventListener('pointermove',e=>{
+  const pn=pan.get(e.pointerId);
+  if(pn){ $('wrap').scrollLeft=pn.s-(e.clientX-pn.x); kick(); return }
   if(!ptrs.has(e.pointerId)||S.mode!=='play') return;
   const cur=ptrs.get(e.pointerId), m=ptrKey(e);
   if(m!==cur){ if(cur!=null) release(cur); ptrs.set(e.pointerId,m); if(m!=null) press(m,'pointer'); }
 });
-const upPtr=e=>{ if(ptrs.has(e.pointerId)){const m=ptrs.get(e.pointerId); if(m!=null) release(m); ptrs.delete(e.pointerId)} };
+const upPtr=e=>{ pan.delete(e.pointerId); if(ptrs.has(e.pointerId)){const m=ptrs.get(e.pointerId); if(m!=null) release(m); ptrs.delete(e.pointerId)} };
 cv.addEventListener('pointerup',upPtr); cv.addEventListener('pointercancel',upPtr);
 
 /* teclado del ordenador */
@@ -902,7 +928,7 @@ let baseOct=4; const kdown=new Set();
 addEventListener('keydown',e=>{
   const tag=(e.target.tagName||'').toLowerCase();
   if(tag==='textarea'||tag==='input'&&e.target.type==='number') return;
-  if(e.code==='Space'&&tag!=='button'&&tag!=='select'){e.preventDefault();togglePlay();return}
+  if(e.code==='Space'&&tag!=='button'&&tag!=='select'&&!(tag==='input'&&(e.target.type==='checkbox'||e.target.type==='range'))){e.preventDefault();togglePlay();return}
   if(e.key==='Shift'&&!e.repeat){setPedal(true);return}
   if(e.ctrlKey||e.metaKey||e.altKey||e.repeat) return;
   if(e.key==='['){$('loopA').click();return}
@@ -1124,6 +1150,7 @@ function updateNow(){
 }
 let wl=null;
 async function wake(on){try{if(on&&navigator.wakeLock&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}else if(!on&&wl){await wl.release();wl=null}}catch(e){wl=null}}
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&S.playing) wake(true) });
 function updateButtons(){
   wake(S.playing);
   const b=$('play');
@@ -1235,7 +1262,8 @@ const pd=$('pedal');
 pd.addEventListener('pointerdown',e=>{e.preventDefault();setPedal(true)});
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>pd.addEventListener(ev,()=>setPedal(false)));
 /* Vista de teclado: 88 completas, 61 (Do2–Do7: 36 blancas de 52) o ampliada con desplazamiento */
-const VIEWS={v61:{lo:36,white:36},v49:{lo:36,white:29}};
+const VIEWS={v61:{lo:36,hi:96,white:36},v49:{lo:36,hi:84,white:29}};
+function viewRange(){const v=VIEWS[$('zoom').value];return v?[v.lo,v.hi]:null}
 function applyZoom(){
   const v=$('zoom').value, VW=VIEWS[v], z=VW?52/VW.white:+v;
   $('stage').style.setProperty('--zoom',z);
@@ -1280,7 +1308,12 @@ $('song').onchange=e=>{
 };
 function loadExercise(x){
   try{
-    if(x.cfg){const ex=buildExercise(x.cfg);setSong(parseText(ex.text,ex.bpm,ex.name),x.id?('e:'+x.id):('g:'+ex.name+'|'+x.cfg.dur))}
+    if(x.cfg){
+      const rg=viewRange(), ex=buildExercise(x.cfg,rg);
+      setSong(parseText(ex.text,ex.bpm,ex.name),x.id?('e:'+x.id):('g:'+ex.name+'|'+x.cfg.dur));
+      if(rg&&ex.reduced) setMsg('Ajustado a las '+(rg[1]-rg[0]+1===49?'49':'61')+' teclas: '+ex.octaves+(ex.octaves>1?' octavas':' octava')+' en lugar de '+x.cfg.oct+'.');
+      else if(rg&&!ex.fit) setMsg('Este ejercicio no cabe entero en la vista elegida; usa «88 teclas completas».','err');
+    }
     else setSong(parseText(x.text,x.bpm,x.name),'e:'+x.id);
   }catch(err){setMsg(err.message,'err')}
 }
