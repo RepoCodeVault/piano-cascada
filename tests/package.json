@@ -5,7 +5,7 @@
   "description": "Pruebas de humo y de comportamiento de Piano Cascada con Playwright",
   "scripts": {
     "serve": "python3 -m http.server 8765 --directory ..",
-    "test": "node modos-y-estudio.mjs && node canciones.mjs && node tablet-v21.mjs && node vista-49.mjs && node vista-61.mjs"
+    "test": "node portada.mjs && node entradas.mjs && node modos-y-estudio.mjs && node canciones.mjs && node tablet-v21.mjs && node vista-49.mjs && node vista-61.mjs"
   },
   "dependencies": { "playwright-core": "^1.40.0" }
 }

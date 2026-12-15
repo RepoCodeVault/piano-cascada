@@ -5,7 +5,7 @@ const p = await ctx.newPage();
 const errs=[]; p.on('pageerror',e=>errs.push('PAGEERR '+e.message)); p.on('console',m=>m.type()==='error'&&errs.push('CONSOLE '+m.text()));
 const url=(process.env.BASE_URL||'http://localhost:8765/index.html');
 let fails=0; const ok=(c,msg,extra)=>{ if(!c) fails++; console.log(c?'✔':'✘',msg,extra!==undefined?JSON.stringify(extra):'') };
-await p.goto(url); await p.waitForTimeout(900);
+await p.goto(url+'#estudio'); await p.waitForTimeout(900);
 ok(await p.evaluate(()=>__app.DB.ok),'IndexedDB abre');
 
 // 1. A tempo: puntuación

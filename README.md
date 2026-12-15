@@ -1,12 +1,17 @@
-# Piano Cascada
+# Piano Cascada 3.0
 
-Aplicación web (PWA) de piano de 88 teclas con notas que caen como en el Tetris. Un solo `index.html` sin dependencias externas ni muestras de audio: todo el sonido se sintetiza con Web Audio.
+Aplicación web instalable de piano de 88 teclas con notas descendentes. Sintetiza el sonido con Web Audio sin dependencias externas.
 
-**Demo:** https://repocodevault.github.io/piano-cascada/
+## Novedades de la 3.0
+Abre `index.html` con los archivos de la carpeta juntos. La portada incluye diez piezas, una guía y acceso a partituras locales. Inicio pausa el estudio y conserva la posición hasta que cambies de pieza o recargues. Para entrar directamente al estudio usa `index.html#estudio`.
+
+El teclado libera correctamente las notas si cambias de octava. Al salir se detienen las entradas externas y se descartan permisos tardíos. En móvil el pentagrama empieza cerrado salvo preferencia guardada. Los controles de bucle y metrónomo aparecen al desplegar Ajustes.
+
+**Piano Cascada en GitHub Pages** https://repocodevault.github.io/piano-cascada/
 
 ## Modos
-- **Versión 1 · Reproducir:** las notas bajan con color según mano o pista y suenan solas.
-- **Versión 2 · Practicar:** la pieza espera hasta que tocas la nota correcta.
+- **Reproducir:** las notas bajan con color según mano o pista y suenan solas.
+- **Practicar:** la pieza espera hasta que tocas la nota correcta.
 - **A tempo:** puntúa el ritmo (perfecto ±0,10 s, bien ±0,25 s), con racha y compensación de latencia.
 
 ## Funciones
@@ -52,8 +57,8 @@ Las melodías son de dominio público (Beethoven, Petzold, populares). Los ejemp
 - La latencia de audio no se ha medido en ningún dispositivo.
 
 ## Hoja de ruta
-- **2.2:** piano con muestras reales, partitura más fiel (repeticiones, digitación), gráfica de progreso, itinerario guiado.
-- **3.0:** micrófono polifónico, build modular con CI.
+- Posibles mejoras futuras incluyen muestras reales, repeticiones, digitación, gráfica de progreso e itinerario guiado.
+- Quedan pendientes el micrófono polifónico y la integración continua.
 
 ## Licencia
 MIT.

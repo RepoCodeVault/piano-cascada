@@ -1,8 +1,8 @@
 # Arquitectura: cómo está hecha
 
 ## Decisiones de partida
-- **Un solo archivo (`index.html`)** sin dependencias ni build. Se abre, se sirve y se publica tal cual; el service worker y el manifest son archivos aparte porque el navegador lo exige.
-- **Sin muestras de audio:** el sonido se sintetiza con Web Audio, así que la app pesa unos 98 KB y funciona sin conexión.
+- El motor y el estudio viven en `index.html`. La portada usa `home.css`, `home.js` y `piano-art.js`. El repertorio procede de BUILTIN. La navegación alterna la visibilidad de las vistas y suspende el dibujo del estudio al salir. No requiere compilación.
+- El sonido se sintetiza con Web Audio y funciona sin conexión.
 - **Canvas 2D** para las notas y el teclado: un único lienzo que ocupa todo el área de juego.
 - **Estado en un objeto global `S`** y funciones pequeñas; sin frameworks.
 
@@ -62,7 +62,7 @@ Un segundo lienzo flotante (`drawScore`) dibuja el pentagrama de los compases en
 
 ## PWA
 - `manifest.webmanifest`: nombre, iconos 192/512/maskable, `display: standalone`.
-- `sw.js` (caché `piano-cascada-v9`): precarga el esqueleto; **navegaciones** primero red (con límite de 4 s) y caché de reserva; **recursos** primero caché. `skipWaiting` y `clients.claim` activan la versión nueva de inmediato; la app avisa de la actualización.
+- `sw.js` (caché `piano-cascada-v30`): precarga el esqueleto; **navegaciones** primero red (con límite de 4 s) y caché de reserva; **recursos** primero caché. `skipWaiting` y `clients.claim` activan la versión nueva de inmediato; la app avisa de la actualización.
 - **Wake lock** para que la pantalla no se apague al tocar; se vuelve a pedir al volver a la pestaña.
 - **Importante:** al cambiar `index.html`, hay que subir el nombre de la caché (`CACHE` en `sw.js`) para que los clientes lo descarguen.
 

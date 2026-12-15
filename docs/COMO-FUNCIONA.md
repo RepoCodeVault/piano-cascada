@@ -1,13 +1,18 @@
 # Cómo funciona Piano Cascada (guía de uso)
 
+## Primeros pasos
+Pulsa **Empezar a tocar** para abrir el estudio con el Himno a la Alegría. También puedes escoger una tarjeta del repertorio, pulsar **Ver todas** o arrastrar un MIDI, MusicXML o MXL a la portada. Elige un modo y pulsa el botón de reproducción.
+
+**Inicio** detiene la música y desconecta MIDI y micrófono. **Volver al estudio** recupera la pieza en pausa durante esa sesión. Al recargar se reinicia la posición. En pantallas pequeñas abre **Ajustes** para ver el bucle y el metrónomo. Arrastra la zona de notas para ver otras octavas.
+
 ## La idea
 Una partitura se convierte en rectángulos que caen de arriba abajo sobre un teclado de piano. Cuando un rectángulo llega a la tecla, esa es la nota que hay que tocar. Es el mismo principio que los juegos de ritmo y que Synthesia.
 
 ## Los tres modos
 | Modo | Qué hace |
 |---|---|
-| **Versión 1 · Reproducir** | Las notas caen solas y suenan. Sirve para escuchar la pieza y ver cómo se toca. |
-| **Versión 2 · Practicar** | La pieza se detiene en cada nota o acorde y espera a que toques lo correcto; entonces avanza. Un fallo se cuenta, pero no se pierde nada. Con la casilla «cualquier octava» basta con acertar el nombre de la nota. |
+| **Reproducir** | Las notas caen solas y suenan. Sirve para escuchar la pieza y ver cómo se toca. |
+| **Practicar** | La pieza se detiene en cada nota o acorde y espera a que toques lo correcto; entonces avanza. Un fallo se cuenta, pero no se pierde nada. Con la casilla «cualquier octava» basta con acertar el nombre de la nota. |
 | **A tempo** | La música no espera. Cada nota se puntúa por su ritmo: «perfecto» (±0,10 s), «bien» (±0,25 s) o «fallada», con racha de aciertos. El control de latencia compensa el retardo entre tocar y oír. |
 
 ## Entradas

@@ -2,7 +2,7 @@ import { chromium } from 'playwright-core';
 const b = await chromium.launch({executablePath:process.env.CHROME_PATH||undefined,channel:process.env.CHROME_PATH?undefined:'chrome',args:['--no-sandbox']});
 const p = await b.newPage({viewport:{width:1280,height:800}});
 const errs=[]; p.on('pageerror',e=>errs.push(e.message)); p.on('console',m=>m.type()==='error'&&errs.push(m.text()));
-await p.goto((process.env.BASE_URL||'http://localhost:8765/index.html')); await p.waitForTimeout(800);
+await p.goto((process.env.BASE_URL||'http://localhost:8765/index.html')+'#estudio'); await p.waitForTimeout(800);
 const ids=await p.evaluate(()=>[...document.querySelectorAll('#song option')].map(o=>o.value).filter(v=>!v.startsWith('ex:')&&!v.startsWith('lib:')));
 for(const id of ids){
   await p.selectOption('#song',id); await p.waitForTimeout(120);

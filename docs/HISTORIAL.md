@@ -17,3 +17,6 @@ La app se hizo por capas, pidiendo cada paso sobre la anterior. Este resumen sig
 - Código en un único archivo, probado con Chrome automatizado (Playwright) en cada paso.
 - Cada versión nueva subió el nombre de caché del service worker para forzar la descarga.
 - Lo que no se pudo comprobar se dejó anotado como límite conocido en lugar de darlo por hecho.
+
+## 3.0 · Portada y estudio
+Portada adaptable con repertorio, guía y apertura de archivos. Se corrigieron la selección inicial, la liberación de teclas y los permisos pendientes. El estudio se pausa al salir y la caché incluye todos los recursos de portada.

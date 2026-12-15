@@ -2,7 +2,7 @@ import { chromium } from 'playwright-core';
 const b = await chromium.launch({executablePath:process.env.CHROME_PATH||undefined,channel:process.env.CHROME_PATH?undefined:'chrome',args:['--no-sandbox']});
 const ctx=await b.newContext({viewport:{width:1280,height:800}}); const p = await ctx.newPage();
 const errs=[]; p.on('pageerror',e=>errs.push(e.message)); p.on('console',m=>m.type()==='error'&&errs.push(m.text()));
-await p.goto((process.env.BASE_URL||'http://localhost:8765/index.html')); await p.waitForTimeout(700);
+await p.goto((process.env.BASE_URL||'http://localhost:8765/index.html')+'#estudio'); await p.waitForTimeout(700);
 const ok=[],bad=[]; const chk=(n,c,d='')=>(c?ok:bad).push(n+(d?' ['+d+']':''));
 // selector visible sin abrir Ajustes
 chk('selector Teclado visible con Ajustes cerrado', await p.evaluate(()=>{const z=document.getElementById('zoom');return !document.getElementById('moreCtl').contains(z)&&z.offsetParent!==null}));

@@ -10,12 +10,13 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>Piano Cascada — notas que caen sobre un piano de 88 teclas</title>
+<title>Piano Cascada 3.0 · Aprende piano a tu ritmo</title>
+<link rel="stylesheet" href="home.css">
 <meta name="claude:search" content="Piano de 88 teclas con notas que caen de arriba abajo, al estilo Tetris o Synthesia, con una ventana flotante de partitura en pentagrama, ejercicios de escalas y arpegios y varios instrumentos: piano, piano eléctrico, órgano, clavecín y celesta. Se puede reproducir una partitura (MIDI, MusicXML o texto) con colores por mano, pista o nota, o practicar: el juego espera a que toques la nota correcta en un teclado MIDI, en pantalla o con el micrófono y entonces baja la siguiente.">
 <style>
 :root{
-  --bg:#0d1117; --panel:#161b22; --panel2:#1c232c; --line:#2a323d; --txt:#e6edf3; --mut:#8b98a8;
-  --acc:#4cc9f0; --ok:#3ddc84; --bad:#ff5d5d; --warn:#ffd43b;
+  --bg:#0b0b14; --panel:#141420; --panel2:#191924; --line:#303041; --txt:#f5f4fc; --mut:#b8b7cc;
+  --acc:#bba5ff; --ok:#79e3bc; --bad:#ff7886; --warn:#ffd43b;
   --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   --mono:"SF Mono",Consolas,"Liberation Mono",monospace;
 }
@@ -87,12 +88,46 @@ table.hist th{color:var(--mut);font-weight:500}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body class="home">
+<main id="landing">
+  <nav aria-label="Principal">
+    <a href="#landing" class="brand"><svg width="35" height="36" viewBox="0 0 35 36" aria-hidden="true"><path stroke="currentColor" stroke-width="5.5" stroke-linecap="round" d="M4 13v13 M13 5v26 M22 10v15 M31 4v14"/></svg>Piano Cascada <small>3.0</small></a>
+    <a href="#repertorio">Repertorio</a>
+    <button id="guide">Cómo tocar</button>
+    <button class="topEntry">Abrir estudio <span aria-hidden="true">↗</span></button>
+  </nav>
+  <section class="intro">
+    <div id="art" aria-hidden="true"></div>
+    <div class="copy">
+      <div class="eyebrow">Piano interactivo</div>
+      <h1>Aprende piano<br><em>a tu ritmo.</em></h1>
+      <p>Sigue las notas mientras caen, escucha cada pieza y practica con tu teclado o en pantalla.</p>
+      <div class="actions">
+        <button id="enterStudio"><svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><path fill="currentColor" d="M2 1Q0 0 0 3v12q0 3 2 2l13-7q2-1 0-2Z"/></svg><span>Empezar a tocar</span></button>
+        <button id="importSong" title="MIDI, MusicXML o MXL"><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13V2M5 7l5-5 5 5M2 13v4h16v-4"/></svg>Abrir partitura</button>
+      </div>
+    </div>
+  </section>
+  <section id="repertorio">
+    <div class="titles"><h2>Repertorio</h2><button id="showAll" aria-expanded="false" aria-controls="pieces">Ver todas →</button></div>
+    <div id="pieces"></div>
+  </section>
+  <dialog id="how">
+    <form method="dialog"><button aria-label="Cerrar guía">×</button></form>
+    <h2>Cómo tocar</h2>
+    <p>Elige una pieza o abre un archivo MIDI, MusicXML o MXL. En el estudio puedes cambiar la velocidad y elegir entre 49, 61 y 88 teclas.</p>
+    <p><b>Reproducir</b> · Escucha la pieza y fíjate en qué tecla se ilumina al llegar cada nota.</p>
+    <p><b>Practicar</b> · La música espera hasta que toques las notas marcadas. Pulsa las teclas en pantalla o usa A S D F G H J K para tocar de Do a Do. Z y X cambian la octava.</p>
+    <p><b>A tempo</b> · Sigue el ritmo sin pausas y comprueba tu precisión al terminar.</p>
+    <p>También puedes conectar un teclado MIDI o activar el micrófono para reconocer una nota cada vez. Al volver al inicio se desconectan ambas entradas.</p>
+  </dialog>
+</main>
 <header>
-  <h1>Piano Cascada <small>notas que caen</small></h1>
+  <button class="btn" id="goHome">← Inicio</button>
+  <h1>Piano Cascada <small>3.0</small></h1>
   <div class="seg" role="group" aria-label="Modo">
-    <button id="m1" aria-pressed="true" title="Las notas caen solas y suenan">Versión 1 · Reproducir</button>
-    <button id="m2" aria-pressed="false" title="El juego espera a que toques la nota correcta">Versión 2 · Practicar</button>
+    <button id="m1" aria-pressed="true" title="Las notas caen solas y suenan">Reproducir</button>
+    <button id="m2" aria-pressed="false" title="El juego espera a que toques la nota correcta">Practicar</button>
     <button id="m3" aria-pressed="false" title="La música no espera: puntúas el ritmo de cada nota (perfecto, bien o fallada)">A tempo</button>
   </div>
   <button class="btn" id="install" hidden>⤓ Instalar app</button>
@@ -613,7 +648,7 @@ const BUILTIN=[
   text:'MD: C4:1 C4:1 G4:1 G4:1 | A4:1 A4:1 G4:2 | F4:1 F4:1 E4:1 E4:1 | D4:1 D4:1 C4:2 | G4:1 G4:1 F4:1 F4:1 | E4:1 E4:1 D4:2 | G4:1 G4:1 F4:1 F4:1 | E4:1 E4:1 D4:2 | C4:1 C4:1 G4:1 G4:1 | A4:1 A4:1 G4:2 | F4:1 F4:1 E4:1 E4:1 | D4:1 D4:1 C4:2'},
  {id:'santiago',style:'Infantil y popular',name:'Fray Santiago (una mano, muy fácil)',bpm:110,
   text:'MD: C4:1 D4:1 E4:1 C4:1 | C4:1 D4:1 E4:1 C4:1 | E4:1 F4:1 G4:2 | E4:1 F4:1 G4:2 | G4:.5 A4:.5 G4:.5 F4:.5 E4:1 C4:1 | G4:.5 A4:.5 G4:.5 F4:.5 E4:1 C4:1 | C4:1 G3:1 C4:2 | C4:1 G3:1 C4:2'},
- {id:'jingle',style:'Infantil y popular',name:'Campana sobre campana / Jingle Bells — estribillo (dos manos, fácil)',bpm:120,
+ {id:'jingle',style:'Infantil y popular',name:'Jingle Bells — estribillo (dos manos, fácil)',bpm:120,
   text:'MD: E4:1 E4:1 E4:2 | E4:1 E4:1 E4:2 | E4:1 G4:1 C4:1.5 D4:.5 | E4:4 | F4:1 F4:1 F4:1.5 F4:.5 | F4:1 E4:1 E4:1 E4:.5 E4:.5 | E4:1 D4:1 D4:1 E4:1 | D4:2 G4:2\nMI: C3:4 | C3:4 | C3:4 | C3:4 | F3:4 | C3:4 | G2:4 | G2:4'},
  {id:'cumple',style:'Infantil y popular',name:'Cumpleaños feliz (dos manos, fácil, compás de 3)',bpm:100,
   text:'COMPÁS: 3/4\nMD: R:2 G4:.75 G4:.25 | A4:1 G4:1 C5:1 | B4:2 G4:.75 G4:.25 | A4:1 G4:1 D5:1 | C5:2 G4:.75 G4:.25 | G5:1 E5:1 C5:1 | B4:1 A4:1 F5:.75 F5:.25 | E5:1 C5:1 D5:1 | C5:3\nMI: R:3 | C3:3 | G2:3 | G2:3 | C3:3 | C3:3 | G2:3 | G2:3 | C3:3'},
@@ -924,8 +959,14 @@ cv.addEventListener('pointerup',upPtr); cv.addEventListener('pointercancel',upPt
 
 /* teclado del ordenador */
 const KMAP={a:0,w:1,s:2,e:3,d:4,f:5,t:6,g:7,y:8,h:9,u:10,j:11,k:12,o:13,l:14,p:15,'ñ':16,';':16};
-let baseOct=4; const kdown=new Set();
+let baseOct=4; const kdown=new Map();
+function releaseKeys(){
+  for(const m of kdown.values()) release(m);
+  kdown.clear(); setPedal(false);
+}
+addEventListener('blur',releaseKeys);
 addEventListener('keydown',e=>{
+  if(document.body.classList.contains('home')) return;
   const tag=(e.target.tagName||'').toLowerCase();
   if(tag==='textarea'||tag==='input'&&e.target.type==='number') return;
   if(e.code==='Space'&&tag!=='button'&&tag!=='select'&&!(tag==='input'&&(e.target.type==='checkbox'||e.target.type==='range'))){e.preventDefault();togglePlay();return}
@@ -937,24 +978,37 @@ addEventListener('keydown',e=>{
   if(k==='z'){baseOct=Math.max(1,baseOct-1);setMsg('Octava del teclado del ordenador: '+baseOct);return}
   if(k==='x'){baseOct=Math.min(6,baseOct+1);setMsg('Octava del teclado del ordenador: '+baseOct);return}
   if(k in KMAP&&!kdown.has(k)){
-    kdown.add(k); const m=12*(baseOct+1)+KMAP[k]; ensureAudio(); press(m,'keys');
+    const m=12*(baseOct+1)+KMAP[k]; kdown.set(k,m); ensureAudio(); press(m,'keys');
   }
 });
-addEventListener('keyup',e=>{if(e.key==='Shift'){setPedal(false);return} const k=e.key.toLowerCase(); if(kdown.has(k)){kdown.delete(k);release(12*(baseOct+1)+KMAP[k])}});
+addEventListener('keyup',e=>{
+  if(document.body.classList.contains('home')) return;
+  if(e.key==='Shift'){setPedal(false);return}
+  const k=e.key.toLowerCase();
+  if(kdown.has(k)){release(kdown.get(k));kdown.delete(k)}
+});
 
 /* MIDI */
-let midiAcc=null;
+let midiAcc=null, midiRequest=0;
 async function midiStart(){
+  const request=++midiRequest;
   try{
     if(!navigator.requestMIDIAccess) throw new Error('Este navegador no admite Web MIDI (prueba con Chrome o Edge)');
-    midiAcc=await navigator.requestMIDIAccess();
+    const access=await navigator.requestMIDIAccess();
+    if(request!==midiRequest) return;
+    midiAcc=access;
     const bind=()=>{let n=0;midiAcc.inputs.forEach(i=>{i.onmidimessage=onMidi;n++});updateInputs();setMsg(n?('Teclado MIDI conectado ('+n+' entrada'+(n>1?'s':'')+').'):'Acceso MIDI concedido, pero no veo ningún teclado conectado.',n?'ok':'');};
     midiAcc.onstatechange=bind; bind();
   }catch(e){
+    if(request!==midiRequest) return;
     $('useMidi').checked=false; setMsg('No se pudo activar MIDI: '+(e.message||e.name)+'. Si esto ocurre dentro de claude.ai, el visor puede bloquearlo: abre el archivo HTML descargado en Chrome.','err'); updateInputs();
   }
 }
-function midiStop(){ if(midiAcc){midiAcc.inputs.forEach(i=>i.onmidimessage=null);midiAcc.onstatechange=null} updateInputs(); }
+function midiStop(){
+  midiRequest++;
+  if(midiAcc){midiAcc.inputs.forEach(i=>i.onmidimessage=null);midiAcc.onstatechange=null;midiAcc=null}
+  updateInputs();
+}
 function onMidi(e){
   const [s,a,b]=e.data, c=s&0xF0;
   if(c===0xB0&&a===64){setPedal(b>=64);return}
@@ -962,23 +1016,35 @@ function onMidi(e){
 }
 
 /* Micrófono */
-const mic={on:false};
+const mic={on:false,request:0};
 async function micStart(){
+  const request=++mic.request;
+  let stream,ac;
+  const dispose=()=>{stream?.getTracks().forEach(t=>t.stop());ac?.close().catch(()=>{})};
   try{
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia) throw new Error('el navegador no ofrece acceso al micrófono');
-    const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-    const ac=new (window.AudioContext||window.webkitAudioContext)(); await ac.resume();
+    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    if(request!==mic.request) return dispose();
+    ac=new (window.AudioContext||window.webkitAudioContext)();
+    mic.pending=dispose;
+    await ac.resume();
+    if(request!==mic.request) return;
+    mic.pending=null;
     const an=ac.createAnalyser(); an.fftSize=4096; ac.createMediaStreamSource(stream).connect(an);
     Object.assign(mic,{on:true,stream,ac,an,buf:new Float32Array(an.fftSize),cur:-1,cand:-1,candN:0,prev:0,pend:false,
       timer:setInterval(micTick,40)});
     $('anyOct').checked=true; updateInputs();
     setMsg('Micrófono activo. Detecta una nota cada vez (no acordes) y tarda unos 120 ms. El sonido de la app se silencia para no oírse a sí misma.','ok');
   }catch(e){
+    if(request!==mic.request) return;
+    mic.pending=null; dispose();
     mic.on=false; $('useMic').checked=false; updateInputs();
     setMsg('No se pudo activar el micrófono ('+(e.name||'error')+': '+(e.message||'')+'). Dentro de claude.ai el visor bloquea el micrófono: abre el archivo HTML descargado en Chrome. Mientras tanto usa el teclado MIDI, el de pantalla o el del ordenador.','err');
   }
 }
 function micStop(){
+  mic.request++;
+  mic.pending?.(); mic.pending=null;
   if(mic.on){clearInterval(mic.timer);mic.stream.getTracks().forEach(t=>t.stop());mic.ac.close().catch(()=>{})}
   mic.on=false; updateInputs();
 }
@@ -1230,10 +1296,11 @@ function draw(now){
 }
 let lastT=performance.now();
 function frame(now){
+  if(document.body.classList.contains('home')) return;
   const dt=Math.min(0.1,(now-lastT)/1000); lastT=now;
   update(dt);
   if(S.playing||held.size||flash.size||ptrs.size||now<dirtyUntil){draw(now);drawScore(now)}
-  requestAnimationFrame(frame);
+  studioFrame=requestAnimationFrame(frame);
 }
 
 /* --- Controles --- */
@@ -1268,7 +1335,7 @@ function applyZoom(){
   const v=$('zoom').value, VW=VIEWS[v], z=VW?52/VW.white:+v;
   $('stage').style.setProperty('--zoom',z);
   requestAnimationFrame(()=>requestAnimationFrame(()=>{const w=$('wrap');
-    w.scrollLeft=VW?Math.max(0,kx[VW.lo]-1):(z===1?0:Math.max(0,kx[60]+kw[60]/2-w.clientWidth/2)); kick()}));
+    w.scrollLeft=VW?Math.max(0,kx[VW.lo]-1):Math.max(0,kx[60]+kw[60]/2-w.clientWidth/2); kick()}));
 }
 $('zoom').onchange=()=>{applyZoom();prefsSave()};
 $('spd').oninput=e=>{S.speed=e.target.value/100;$('spdv').textContent=e.target.value+'%'};
@@ -1335,7 +1402,8 @@ function loadBuiltin(s){
   try{
     const song=parseText(s.text,s.bpm,s.name);
     if(song.tracks.length===1&&s.id==='rango'){song.tracks=['Cromática']}
-    setSong(song,'b:'+s.id); if(s.id==='rango') {S.colorMode='nota';$('cmode').value='nota';renderLegend()}
+    setSong(song,'b:'+s.id); $('song').value=s.id;
+    if(s.id==='rango') {S.colorMode='nota';$('cmode').value='nota';renderLegend()}
   }catch(err){setMsg(err.message,'err')}
 }
 const hash=str=>{let h=5381;for(let i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))|0;return (h>>>0).toString(36)};
@@ -1370,7 +1438,7 @@ async function libLoad(key){
     else setSong(await parseBuffer(rec.buf,rec.name),key);
   }catch(err){setMsg('No se pudo abrir de la biblioteca: '+err.message,'err')}
 }
-$('file').onchange=e=>{if(e.target.files[0])loadFile(e.target.files[0]);e.target.value=''};
+$('file').onchange=e=>{if(e.target.files[0]){openStudio();loadFile(e.target.files[0])}e.target.value=''};
 const stage=$('stage');
 ['dragenter','dragover'].forEach(ev=>stage.addEventListener(ev,e=>{e.preventDefault();$('drop').classList.add('on')}));
 ['dragleave','drop'].forEach(ev=>stage.addEventListener(ev,e=>{e.preventDefault();$('drop').classList.remove('on')}));
@@ -1477,7 +1545,7 @@ function moreSet(open){ $('moreCtl').hidden=!open; $('moreBtn').setAttribute('ar
 $('moreBtn').onclick=()=>{moreSet($('moreCtl').hidden); prefsSave()};
 function prefsSave(){try{localStorage.setItem('pc-prefs',JSON.stringify({lat:S.lat,metro:$('metro').value,autoSpd:$('autoSpd').checked,more:!$('moreCtl').hidden,zoom:$('zoom').value}))}catch(e){}}
 function prefsLoad(){
-  let more=innerHeight>=900;
+  let more=innerHeight>=900&&innerWidth>740;
   try{const o=JSON.parse(localStorage.getItem('pc-prefs')||'null'); if(o){ if(o.lat!=null)$('lat').value=o.lat; if(o.metro)$('metro').value=o.metro; $('autoSpd').checked=!!o.autoSpd; if(o.more!=null)more=!!o.more; if(o.zoom&&[...$('zoom').options].some(x=>x.value===o.zoom)){$('zoom').value=o.zoom} }}catch(e){}
   S.lat=+$('lat').value; $('latv').textContent=S.lat+' ms'; moreSet(more); if($('zoom').value!=='1') applyZoom();
 }
@@ -1486,7 +1554,7 @@ $('metro').onchange=prefsSave; $('autoSpd').onchange=prefsSave;
 ['pointerdown','pointerup','pointermove','input','change','click','keydown','keyup','dragover','drop','wheel','scroll'].forEach(ev=>addEventListener(ev,()=>kick(),{capture:true,passive:true}));
 
 /* --- Ventana flotante de partitura --- */
-const SC={open:true,min:false,bpl:4,x:null,y:null,w:480,h:230,line:[],groups:[],key:'',lay:null};
+const SC={open:innerWidth>740,min:false,bpl:4,x:null,y:null,w:480,h:230,line:[],groups:[],key:'',lay:null};
 const scBox=$('score'), scCv=$('scCv'), scCtx=scCv.getContext('2d');
 let SCW=0,SCH=0;
 function scSave(){try{localStorage.setItem('pc-score',JSON.stringify({x:SC.x,y:SC.y,w:SC.w,h:SC.h,min:SC.min,open:SC.open,bpl:SC.bpl}))}catch(e){}}
@@ -1656,9 +1724,11 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
 }
 
 /* inicio */
-prefsLoad(); resize(); loadBuiltin(BUILTIN[0]); requestAnimationFrame(frame);
+prefsLoad(); resize(); loadBuiltin(BUILTIN[0]);
 dbOpen().then(()=>{libRefresh();renderHist()});
 window.__app={DB,loopWrap,lowerIdx,saveSession,judgeTempo,schedule,libSave,libRefresh,S,AUD,SC,buildExercise,t2q,parseMusicXML:parseMusicXML,drawScore,audioTest,setPedal,manualOn,manualOff,press,release,parseText,parseMidi,parseMusicXML,yin,setMode,togglePlay,noteLabel};
 </script>
+<script src="home.js"></script>
+<script src="piano-art.js"></script>
 </body>
 </html>

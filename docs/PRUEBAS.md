@@ -14,6 +14,8 @@ Variables opcionales: `BASE_URL` (por defecto `http://localhost:8765/index.html`
 ## Qué cubre cada archivo
 | Archivo | Cubre |
 |---|---|
+| `portada.mjs` | Portada, selección, regreso en pausa, navegación, móvil, uso offline e importación MIDI. |
+| `entradas.mjs` | Cambio de octava, pérdida de foco y permisos tardíos simulados. |
 | `modos-y-estudio.mjs` | Los tres modos, a tempo (perfecto/bien/fallada, racha), bucle A–B y velocidad progresiva, metrónomo y cuenta atrás, guardado de sesiones e historial, biblioteca, y que en reposo no se redibuja nada. Termina con «TODO OK» si pasa todo. |
 | `canciones.mjs` | Que todas las piezas incluidas cargan, con el mismo número de compases por mano, y los grupos de estilo. |
 | `tablet-v21.mjs` | Novedades de la 2.1: selector de teclado visible, arrastre que desplaza (y que no lo hace sobre las teclas), Espacio sobre casillas, ejercicios dentro del rango de 49 y 61 teclas, y que en 88 teclas no cambian. |

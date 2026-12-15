@@ -2,7 +2,7 @@ import { chromium } from 'playwright-core';
 const b = await chromium.launch({executablePath:process.env.CHROME_PATH||undefined,channel:process.env.CHROME_PATH?undefined:'chrome',args:['--no-sandbox']});
 const ctx=await b.newContext({viewport:{width:1280,height:800}}); const p = await ctx.newPage();
 const errs=[]; p.on('pageerror',e=>errs.push(e.message)); p.on('console',m=>m.type()==='error'&&errs.push(m.text()));
-await p.goto((process.env.BASE_URL||'http://localhost:8765/index.html')); await p.waitForTimeout(700);
+await p.goto((process.env.BASE_URL||'http://localhost:8765/index.html')+'#estudio'); await p.waitForTimeout(700);
 await p.evaluate(()=>{document.getElementById('moreCtl').hidden=false});
 const st=async()=>p.evaluate(()=>{const w=document.getElementById('wrap'),A=__app;return{zoom:document.getElementById('zoom').value,stageW:Math.round(document.getElementById('stage').getBoundingClientRect().width),wrapW:w.clientWidth,scrollLeft:Math.round(w.scrollLeft),kx36:Math.round(A.kx?A.kx[36]:-1)}});
 console.log('88:',JSON.stringify(await st()));
